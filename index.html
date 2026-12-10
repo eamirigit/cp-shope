@@ -1199,6 +1199,13 @@
         return;
       }
       if (q.indexOf('ربات') >= 0 || q.indexOf('تلگرام') >= 0) {
+        if (q.indexOf('پرمیوم') >= 0 || q.indexOf('پریمیوم') >= 0 || q.indexOf('استارز') >= 0 || q.indexOf('استار') >= 0) {
+          var tgResults = searchProducts(raw);
+          if (tgResults.length) {
+            showProducts(tgResults.slice(0, 5), 'این محصول‌ها رو پیدا کردم:');
+            return;
+          }
+        }
         addBotMessage('ربات تلگرام فروشگاه هم فعاله. داخل ربات می‌تونی محصول رو انتخاب کنی، فرم سفارش رو کامل کنی و رسید پرداخت رو همان‌جا بفرستی؛ سفارش مستقیم برای فروشگاه ارسال می‌شه.', [
           { label: 'ورود به ربات تلگرام', href: 'https://t.me/Codmshoopbot', primary: true }
         ]);
