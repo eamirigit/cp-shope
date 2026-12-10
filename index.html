@@ -994,9 +994,9 @@
         s = s.split(faDigits[i]).join(String(i));
         s = s.split(arDigits[i]).join(String(i));
       }
-      s = s.replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/إ/g, 'ا').replace(/أ/g, 'ا');
+      s = s.replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/إ/g, 'ا').replace(/أ/g, 'ا').replace(/آ/g, 'ا');
       s = s.replace(/\bcp\b/g, 'سی پی').replace(/\bghost\b/g, 'گوست').replace(/\bdouble\b/g, 'دوبل');
-      s = s.replace(/‌/g, ' ').replace(/[؟?؛،ـ٪]/g, ' ').replace(/[^\u0600-\u06FFa-zA-Z0-9+]+/g, ' ').replace(/\s+/g, ' ').trim();
+      s = s.replace(/‌/g, ' ').replace(/[؟?؛،ـ٪]/g, ' ').replace(/[^\u0600-\u06FFa-zA-Z0-9]+/g, ' ').replace(/\s+/g, ' ').trim();
       return s;
     }
     function displayName(item) {
@@ -1117,10 +1117,11 @@
     }
     function searchProducts(raw) {
       var q = normalizeText(raw);
-      var stop = ['قیمت', 'چنده', 'چقدر', 'موجود', 'هست', 'داری', 'دارید', 'میخوام', 'میخواهم', 'خرید', 'محصول', 'لطفا', 'رو', 'را', 'به', 'از', 'تومان', 'چی', 'چیه'];
+      var stop = ['قیمت', 'چنده', 'چقدر', 'موجود', 'هست', 'داری', 'دارید', 'میخوام', 'میخواهم', 'خرید', 'محصول', 'لطفا', 'رو', 'را', 'به', 'از', 'تومان', 'چی', 'چیه', 'روش'];
       var nums = q.match(/\d+/g) || [];
       var terms = q.split(' ').filter(function (t) { return t && stop.indexOf(t) < 0; });
-      if (nums.length && (q.indexOf('سی پی') >= 0 || terms.length <= 2) && q.indexOf('افر') < 0 && q.indexOf('دوبل') < 0) {
+      var onlyAmount = terms.every(function (t) { return t === 'سی' || t === 'پی' || /^\d+$/.test(t); });
+      if (nums.length && onlyAmount && q.indexOf('افر') < 0 && q.indexOf('دوبل') < 0) {
         var exact = catalog.filter(function (item) { return item.cat === 'cp' && item.p.amount === Number(nums[0]); });
         if (exact.length) return exact;
       }
@@ -1175,13 +1176,14 @@
         addBotMessage('کمی بیشتر توضیح بده؛ مثلاً اسم محصول، مقدار سی‌پی یا موضوع سؤالت رو بنویس.');
         return;
       }
-      if (q === 'سلام' || q.indexOf('سلام') === 0 || q === 'درود' || q === 'hi' || q === 'hello') {
+      if (q === 'سلام' || q === 'درود' || q === 'hi' || q === 'hello') {
         addBotMessage('سلام 👋 خوش اومدی به CP REBORN. می‌تونم قیمت و موجودی محصول‌ها رو پیدا کنم یا روش خرید، پرداخت و تحویل رو توضیح بدم.', [
           { label: 'مشاهده محصول‌ها', type: 'products', primary: true },
           { label: 'پیدا کردن محصول', type: 'ask-product' }
         ]);
         return;
       }
+      if (q.indexOf('سلام ') === 0 || q.indexOf('درود ') === 0) q = q.slice(5).trim();
       if ((q.indexOf('رمز') >= 0 || q.indexOf('پسورد') >= 0) && (q.indexOf('اینجا') >= 0 || q.indexOf('بفرستم') >= 0 || q.indexOf('ارسال') >= 0 || q.indexOf('امن') >= 0)) {
         addBotMessage('رمز اکتیویژن رو اینجا در چت پشتیبانی نفرست. فقط وقتی محصولی رو برای خرید انتخاب کردی و فرم سفارش باز شد، اگر اون محصول برچسب «نیاز به لاگین» داشت، ایمیل و رمز رو داخل همان فرم وارد کن.');
         return;
@@ -1191,6 +1193,11 @@
         return;
       }
       if (q.indexOf('اشتباه') >= 0 || q.indexOf('برگشت') >= 0 || q.indexOf('بازگشت') >= 0 || q.indexOf('کنسل') >= 0 || q.indexOf('لغو') >= 0) {
+        var cancelResults = searchProducts(raw);
+        if (cancelResults.length) {
+          showProducts(cancelResults.slice(0, 5), 'این محصول‌ها رو پیدا کردم:');
+          return;
+        }
         addBotMessage('برای پرداخت اشتباه، اطلاعات نادرست یا لغو سفارش، سریع با پشتیبانی انسانی در ارتباط باش و رسید و مشخصات سفارش رو آماده کن تا بررسی بشه. از اینجا نمی‌تونم نتیجه رو قطعی اعلام کنم.', humanActions());
         return;
       }
@@ -1212,11 +1219,32 @@
         return;
       }
       if (q.indexOf('پیدا کردن محصول') >= 0 || q.indexOf('جستجوی محصول') >= 0 || q.indexOf('جستجو') >= 0) {
+        var findResults = searchProducts(raw);
+        if (findResults.length) {
+          showProducts(findResults.slice(0, 5), 'این محصول‌ها رو پیدا کردم:');
+          return;
+        }
         addBotMessage('اسم یا مقدار محصول رو بنویس؛ مثلاً «۸۰ سی‌پی»، «بتل‌پس» یا «آفر گوست پلاسما». قیمت، موجودی، زمان تحویل و نیاز به لاگین رو از کاتالوگ فعلی سایت بهت نشون می‌دم.');
         input.focus();
         return;
       }
       if (q.indexOf('ارزان ترین') >= 0 || q.indexOf('ارزون ترین') >= 0) {
+        var cheapResults = searchProducts(raw);
+        if (cheapResults.length) {
+          var cheapPool = cheapResults.filter(function (item) { return item.p.stock && item.p.price != null; });
+          if (!cheapPool.length) {
+            var cheapCats = {};
+            cheapResults.forEach(function (item) { cheapCats[item.cat] = true; });
+            cheapPool = catalog.filter(function (item) { return cheapCats[item.cat] && item.p.stock && item.p.price != null; });
+          }
+          cheapPool.sort(function (a, b) { return a.p.price - b.p.price; });
+          if (cheapPool.length) {
+            showProducts(cheapPool.slice(0, 3), 'این‌ها ارزان‌ترین گزینه‌های موجود فعلی هستن:');
+            return;
+          }
+          showProducts(cheapResults.slice(0, 3), 'این محصول‌ها رو پیدا کردم، ولی در حال حاضر ناموجودن:');
+          return;
+        }
         var pool = catalog.filter(function (item) { return item.p.stock && item.p.price != null; });
         if (q.indexOf('افر') >= 0) pool = pool.filter(function (item) { return item.cat === 'offers'; });
         else if (q.indexOf('سی پی') >= 0 && q.indexOf('افر') < 0) pool = pool.filter(function (item) { return item.cat === 'cp'; });
@@ -1225,14 +1253,23 @@
         return;
       }
       if (q.indexOf('موجود') >= 0 && (q.indexOf('چی') >= 0 || q.indexOf('چه') >= 0 || q.indexOf('لیست') >= 0)) {
-        var cCp = catalog.filter(function (i) { return i.cat === 'cp' && i.p.stock; }).length;
-        var cOff = catalog.filter(function (i) { return i.cat === 'offers' && i.p.stock; }).length;
-        var cDb = catalog.filter(function (i) { return i.cat === 'doubles' && i.p.stock; }).length;
-        var cPs = catalog.filter(function (i) { return i.cat === 'psgames' && i.p.stock; }).length;
-        var cTg = catalog.filter(function (i) { return i.cat === 'tgprm' && i.p.stock; }).length;
-        var cPp = catalog.filter(function (i) { return i.cat === 'psplus' && i.p.stock; }).length;
-        var cSt = catalog.filter(function (i) { return i.cat === 'tgstar' && i.p.stock; }).length;
-        addBotMessage('در کاتالوگ فعلی سایت، ' + fa(cCp) + ' پک سی‌پی و ' + fa(cOff) + ' آفر موجوده. تعداد سی‌پی دوبل موجود در حال حاضر ' + fa(cDb) + ' مورده. همچنین ' + fa(cPs) + ' بازی پلی‌استیشن، ' + fa(cTg) + ' اشتراک تلگرام پرمیوم، ' + fa(cPp) + ' اشتراک پلی‌استیشن پلاس و ' + fa(cSt) + ' بسته استارز تلگرام موجوده. اسم محصول رو بنویسی، دقیقش رو برات پیدا می‌کنم.', [
+        var stockWords = ['موجود', 'موجوده', 'چی', 'چه', 'لیست'];
+        var stockRest = q.split(' ').filter(function (t) { return t && stockWords.indexOf(t) < 0; });
+        var stockResults = searchProducts(raw);
+        if (stockResults.length && stockRest.length >= 2) {
+          showProducts(stockResults.slice(0, 5), 'این محصول‌ها رو پیدا کردم:');
+          return;
+        }
+        var stockCounts = {};
+        var stockOrder = [];
+        catalog.forEach(function (i) {
+          if (!i.p.stock) return;
+          if (!stockCounts[i.catName]) { stockCounts[i.catName] = 0; stockOrder.push(i.catName); }
+          stockCounts[i.catName]++;
+        });
+        var totalStock = catalog.filter(function (i) { return i.p.stock; }).length;
+        var stockParts = stockOrder.map(function (name) { return fa(stockCounts[name]) + ' ' + name; });
+        addBotMessage('در کاتالوگ فعلی سایت ' + fa(totalStock) + ' محصول موجوده: ' + stockParts.join('، ') + '. اسم محصول رو بنویسی، دقیقش رو برات پیدا می‌کنم.', [
           { label: 'مشاهده سی‌پی‌ها', type: 'products', primary: true },
           { label: 'مشاهده آفرها', type: 'offers' }
         ]);
@@ -1240,7 +1277,7 @@
       }
       if (q.indexOf('تحویل') >= 0 || q.indexOf('چقدر طول') >= 0 || q.indexOf('کی میاد') >= 0 || q.indexOf('زمان') >= 0) {
         var dr = searchProducts(raw);
-        if (dr.length && normalizeText(raw).split(' ').length > 3) {
+        if (dr.length) {
           showProducts(dr.slice(0, 3), 'زمان تحویل محصول پیدا شده اینه:');
         } else {
           addBotMessage('زمان تحویل روی کارت هر محصول نوشته شده. بیشتر پک‌های سی‌پی ۱ تا ۲۰ دقیقه و بیشتر آفرها حدود ۲ تا ۳۰ دقیقه زمان می‌برن؛ زمان دقیق بعد از پرداخت، ارسال رسید و بررسی اطلاعات سفارش انجام می‌شه.');
@@ -1248,6 +1285,8 @@
         return;
       }
       if (q.indexOf('پرداخت') >= 0 || q.indexOf('کارت به کارت') >= 0 || q.indexOf('رسید') >= 0 || q.indexOf('درگاه') >= 0 || q.indexOf('واریز') >= 0) {
+        var payResults = searchProducts(raw);
+        if (payResults.length) showProducts(payResults.slice(0, 5), 'این محصول‌ها رو پیدا کردم:');
         addBotMessage('پرداخت در سایت با کارت‌به‌کارته و درگاه آنلاین نداره. اول محصول رو انتخاب کن، مبلغ رو به شماره کارت بخش «اطلاعات پرداخت» واریز کن، بعد فرم سفارش رو بفرست و رسید رو در همان چت واتساپ یا روبیکا ارسال کن. اگر با ربات تلگرام سفارش بدی، رسید رو داخل خود ربات می‌فرستی.', [
           { label: 'مشاهده اطلاعات پرداخت', type: 'payment', primary: true },
           { label: 'سفارش با ربات تلگرام', href: 'https://t.me/Codmshoopbot' }
@@ -1255,6 +1294,8 @@
         return;
       }
       if (q.indexOf('روش خرید') >= 0 || q.indexOf('چطور بخرم') >= 0 || q.indexOf('چگونه بخرم') >= 0 || q.indexOf('سفارش بدم') >= 0 || q.indexOf('خرید کنم') >= 0) {
+        var buyResults = searchProducts(raw);
+        if (buyResults.length) showProducts(buyResults.slice(0, 5), 'این محصول‌ها رو پیدا کردم:');
         addBotMessage('روش خرید اینه:\n۱. محصول رو انتخاب کن و «خرید» رو بزن، یا چند محصول رو به سبد خرید اضافه کن.\n۲. مبلغ رو کارت‌به‌کارت کن.\n۳. فرم سفارش رو کامل و با واتساپ یا روبیکا ارسال کن.\n۴. رسید پرداخت رو در همان چت بفرست.\nاگر محصول برچسب «نیاز به لاگین» داشته باشه، ایمیل و رمز اکتیویژن هم در فرم لازم می‌شه.', [
           { label: 'مشاهده محصول‌ها', type: 'products', primary: true },
           { label: 'رفتن به سبد خرید', type: 'cart' }
@@ -1262,12 +1303,21 @@
         return;
       }
       if (q.indexOf('سبد') >= 0) {
+        var cartResults = searchProducts(raw);
+        if (cartResults.length) showProducts(cartResults.slice(0, 5), 'این محصول‌ها رو پیدا کردم:');
         addBotMessage('با دکمه «افزودن به سبد» روی هر محصول می‌تونی چند محصول رو با هم انتخاب کنی. از نوار پایین صفحه وارد سبد شو، تعدادها رو تنظیم کن و در پایان «ثبت سفارش سبد خرید» رو بزن. در حال حاضر ' + fa(cartQty()) + ' قلم در سبد این دستگاه هست.', [
           { label: 'مشاهده سبد خرید', type: 'cart', primary: true }
         ]);
         return;
       }
       if (q.indexOf('پروفایل') >= 0 || q.indexOf('اطلاعات من') >= 0 || q.indexOf('سفارش های من') >= 0 || q.indexOf('سفارش‌های من') >= 0) {
+        var profileWords = ['پروفایل', 'اطلاعات', 'من', 'سفارش', 'های', 'سفارش‌های', 'مشاهده'];
+        var profileRest = q.split(' ').filter(function (t) { return t && profileWords.indexOf(t) < 0; });
+        var profileResults = searchProducts(raw);
+        if (profileResults.length && profileRest.length >= 2) {
+          showProducts(profileResults.slice(0, 5), 'این محصول‌ها رو پیدا کردم:');
+          return;
+        }
         addBotMessage('در بخش پروفایل می‌تونی نام و شماره موبایلت رو ذخیره کنی تا موقع سفارش خودکار پر بشه. سابقه سفارش‌هایی که از همین دستگاه ثبت شدن هم همان‌جا نمایش داده می‌شه. این اطلاعات فقط روی دستگاه خودت ذخیره می‌شن و رمز اکتیویژن هرگز ذخیره نمی‌شه.', [
           { label: 'مشاهده پروفایل', type: 'profile', primary: true }
         ]);
@@ -1283,12 +1333,19 @@
         return;
       }
       if (q.indexOf('تخفیف') >= 0 || q.indexOf('افر') >= 0 && q.indexOf('چی') >= 0) {
+        var offerResults = searchProducts(raw);
+        if (offerResults.length) {
+          showProducts(offerResults.slice(0, 5), 'این محصول‌ها رو پیدا کردم:');
+          return;
+        }
         addBotMessage('آفرهای فعلی در بخش «آفرها و سی‌پی دوبل» هستن و قیمت و موجودی‌شون همان چیزی است که روی کارت محصول می‌بینی. اسم آفر رو بنویس تا قیمت دقیقش رو پیدا کنم.', [
           { label: 'مشاهده آفرها', type: 'offers', primary: true }
         ]);
         return;
       }
       if (q.indexOf('قانونی') >= 0 || q.indexOf('امنه') >= 0 || q.indexOf('امن') >= 0 || q.indexOf('اعتماد') >= 0 || q.indexOf('بن') >= 0) {
+        var trustResults = searchProducts(raw);
+        if (trustResults.length) showProducts(trustResults.slice(0, 5), 'این محصول‌ها رو پیدا کردم:');
         addBotMessage('روی کارت هر محصول، نوع و برچسب آن مشخص شده؛ بیشتر پک‌های اصلی با برچسب «سوپرفست قانونی» عرضه می‌شن. قبل از خرید، برچسب، نیاز به لاگین و زمان تحویل همان محصول رو بررسی کن. برای سؤال خاص درباره یک محصول، اسمش رو بنویس تا مشخصاتش رو از کاتالوگ نشونت بدم.');
         return;
       }
