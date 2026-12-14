@@ -100,6 +100,7 @@
   input:focus{outline:none; border-color:var(--gold2)}
   .send{width:100%; margin-top:20px; background:var(--wa); color:#06280f; border:0; font-weight:800; font-size:15.5px; padding:13px; border-radius:12px; cursor:pointer}
   .send.rubika{background:#7c3aed; color:#fff; margin-top:9px}
+  .send.telegram{background:#229ed9; color:#fff; margin-top:9px}
   .hint{color:#86efac; font-size:12.5px; margin-top:10px; min-height:16px; line-height:1.9}
   .cancel{width:100%; margin-top:9px; background:transparent; color:var(--muted); border:0; padding:8px; cursor:pointer; font-size:14px}
   .err{color:#f87171; font-size:13px; margin-top:10px; min-height:18px}
@@ -414,7 +415,7 @@
       <input id="name" autocomplete="name" />
       <label for="phone">شماره موبایل *</label>
       <input id="phone" type="tel" inputmode="tel" autocomplete="tel" />
-      <label for="acc">نام اکانت بازی *</label>
+      <label for="acc" id="lblAcc">نام اکانت بازی *</label>
       <input id="acc" />
       <label for="email" id="lblEmail">ایمیل اکانت اکتیویژن</label>
       <input id="email" type="email" dir="ltr" autocomplete="off" />
@@ -422,6 +423,7 @@
       <input id="pw" type="text" dir="ltr" autocomplete="off" />
       <div class="err" id="err"></div>
       <button class="send" type="submit">ارسال سفارش در واتساپ</button>
+      <button class="send telegram" type="button" id="sendTelegram" style="display:none">ارسال سفارش با تلگرام</button>
       <button class="send rubika" type="button" id="sendRubika">ارسال سفارش با روبیکا</button>
       <div class="hint" id="rbHint"></div>
       <button class="cancel" type="button" id="cancel">انصراف</button>
@@ -502,7 +504,7 @@
   var GENSHIN = [{"name": "۶۰ کریستال Genshin Impact", "price": 545000, "tags": [], "delivery": "—", "login": false, "stock": true, "img": "https://api.khodesadi.com/storage/images/2026/11/11/1794365319670-Genshin-60-Genesis-Crystals.webp"}, {"name": "۳۳۰ کریستال Genshin Impact", "price": 2063000, "tags": [], "delivery": "—", "login": false, "stock": true, "img": "https://api.khodesadi.com/storage/images/2026/11/11/1794365331499-Genshin-330-Genesis-Crystals.webp"}, {"name": "Blessing Welkin Moon", "price": 2063000, "tags": [], "delivery": "—", "login": false, "stock": true, "img": "https://api.khodesadi.com/storage/images/2026/11/11/1794365399672-Genshin-Blessing-of-the-Welkin-Moon.webp"}, {"name": "۱۰۹۰ کریستال Genshin Impact", "price": 5693000, "tags": [], "delivery": "—", "login": false, "stock": true, "img": "https://api.khodesadi.com/storage/images/2026/11/11/1794365345327-Genshin-1090-Genesis-Crystals.webp"}, {"name": "۲۲۴۰ کریستال Genshin Impact", "price": 10890000, "tags": [], "delivery": "—", "login": false, "stock": true, "img": "https://api.khodesadi.com/storage/images/2026/11/11/1794365359794-Genshin-2240-Genesis-Crystals.webp"}, {"name": "۳۸۸۰ کریستال Genshin Impact", "price": 17655000, "tags": [], "delivery": "—", "login": false, "stock": true, "img": "https://api.khodesadi.com/storage/images/2026/11/11/1794365372529-Genshin-3880-Genesis-Crystals.webp"}, {"name": "۸۰۸۰ کریستال Genshin Impact", "price": 35310000, "tags": [], "delivery": "—", "login": false, "stock": true, "img": "https://api.khodesadi.com/storage/images/2026/11/11/1794365387460-Genshin-8080-Genesis-Crystals.webp"}];
   var PUBG = [{"name": "۶۰ یوسی پابجی", "price": 495000, "tags": [], "delivery": "—", "login": false, "stock": true, "img": "https://api.khodesadi.com/storage/images/2026/11/11/1794364660171-pubg-60-uc.webp"}, {"name": "۳۲۵ یوسی پابجی", "price": 2063000, "tags": [], "delivery": "—", "login": false, "stock": true, "img": "https://api.khodesadi.com/storage/images/2026/11/11/1794364684253-pubg-325-uc.webp"}, {"name": "۶۶۰ یوسی پابجی", "price": 3795000, "tags": [], "delivery": "—", "login": false, "stock": true, "img": "https://api.khodesadi.com/storage/images/2026/11/11/1794364701849-pubg-660-uc.webp"}, {"name": "۱۸۰۰ یوسی پابجی", "price": 8712000, "tags": [], "delivery": "—", "login": false, "stock": true, "img": "https://api.khodesadi.com/storage/images/2026/11/11/1794364718662-pubg-1800-uc.webp"}, {"name": "۳۸۵۰ یوسی پابجی", "price": 16067000, "tags": [], "delivery": "—", "login": false, "stock": true, "img": "https://api.khodesadi.com/storage/images/2026/11/11/1794364738092-pubg-1800-uc.webp"}, {"name": "۸۱۰۰ یوسی پابجی", "price": 32133000, "tags": [], "delivery": "—", "login": false, "stock": true, "img": "https://api.khodesadi.com/storage/images/2026/11/11/1794364761414-pubg-8100-uc.webp"}];
   var BRAWL = [];
-  var CONFIG = [{"name": "کانفیگ وایرگارد کالاف دیوتی – ۵ گیگ | ۱۵ روز", "price": 188000, "tags": ["مخصوص کالاف دیوتی", "پینگ پایین"], "delivery": "۲ الی ۳۰ دقیقه", "login": false, "stock": true, "img": "https://cdn1.tenchat.ru/static/vbc-gostinder/2026-04-10/3f6e78ff-aeff-4207-a655-2539d7eb104e.png"}, {"name": "کانفیگ وایرگارد کالاف دیوتی – ۸ گیگ | ۱۵ روز", "price": 300000, "tags": ["مخصوص کالاف دیوتی", "پینگ پایین"], "delivery": "۲ الی ۳۰ دقیقه", "login": false, "stock": true, "img": "https://cdn1.tenchat.ru/static/vbc-gostinder/2026-04-10/3f6e78ff-aeff-4207-a655-2539d7eb104e.png"}, {"name": "کانفیگ وایرگارد کالاف دیوتی – ۱۰ گیگ | ۳۰ روز", "price": 330000, "tags": ["مخصوص کالاف دیوتی", "پینگ پایین"], "delivery": "۲ الی ۳۰ دقیقه", "login": false, "stock": true, "img": "https://cdn1.tenchat.ru/static/vbc-gostinder/2026-04-10/3f6e78ff-aeff-4207-a655-2539d7eb104e.png"}, {"name": "کانفیگ وایرگارد کالاف دیوتی – ۱۵ گیگ | ۳۰ روز", "price": 450000, "tags": ["مخصوص کالاف دیوتی", "پینگ پایین"], "delivery": "۲ الی ۳۰ دقیقه", "login": false, "stock": true, "img": "https://cdn1.tenchat.ru/static/vbc-gostinder/2026-04-10/3f6e78ff-aeff-4207-a655-2539d7eb104e.png"}, {"name": "کانفیگ وایرگارد کالاف دیوتی – ۲۰ گیگ | ۴۰ روز", "price": 600000, "tags": ["مخصوص کالاف دیوتی", "پینگ پایین"], "delivery": "۲ الی ۳۰ دقیقه", "login": false, "stock": true, "img": "https://cdn1.tenchat.ru/static/vbc-gostinder/2026-04-10/3f6e78ff-aeff-4207-a655-2539d7eb104e.png"}];
+  var CONFIG = [{"name": "کانفیگ وایرگارد کالاف دیوتی – ۵ گیگ | ۱۵ روز", "price": 188000, "tags": ["مخصوص کالاف دیوتی", "پینگ پایین"], "delivery": "۲ الی ۳۰ دقیقه", "login": false, "stock": true, "kind": "config", "img": "https://cdn1.tenchat.ru/static/vbc-gostinder/2026-04-10/3f6e78ff-aeff-4207-a655-2539d7eb104e.png"}, {"name": "کانفیگ وایرگارد کالاف دیوتی – ۸ گیگ | ۱۵ روز", "price": 300000, "tags": ["مخصوص کالاف دیوتی", "پینگ پایین"], "delivery": "۲ الی ۳۰ دقیقه", "login": false, "stock": true, "kind": "config", "img": "https://cdn1.tenchat.ru/static/vbc-gostinder/2026-04-10/3f6e78ff-aeff-4207-a655-2539d7eb104e.png"}, {"name": "کانفیگ وایرگارد کالاف دیوتی – ۱۰ گیگ | ۳۰ روز", "price": 330000, "tags": ["مخصوص کالاف دیوتی", "پینگ پایین"], "delivery": "۲ الی ۳۰ دقیقه", "login": false, "stock": true, "kind": "config", "img": "https://cdn1.tenchat.ru/static/vbc-gostinder/2026-04-10/3f6e78ff-aeff-4207-a655-2539d7eb104e.png"}, {"name": "کانفیگ وایرگارد کالاف دیوتی – ۱۵ گیگ | ۳۰ روز", "price": 450000, "tags": ["مخصوص کالاف دیوتی", "پینگ پایین"], "delivery": "۲ الی ۳۰ دقیقه", "login": false, "stock": true, "kind": "config", "img": "https://cdn1.tenchat.ru/static/vbc-gostinder/2026-04-10/3f6e78ff-aeff-4207-a655-2539d7eb104e.png"}, {"name": "کانفیگ وایرگارد کالاف دیوتی – ۲۰ گیگ | ۴۰ روز", "price": 600000, "tags": ["مخصوص کالاف دیوتی", "پینگ پایین"], "delivery": "۲ الی ۳۰ دقیقه", "login": false, "stock": true, "kind": "config", "img": "https://cdn1.tenchat.ru/static/vbc-gostinder/2026-04-10/3f6e78ff-aeff-4207-a655-2539d7eb104e.png"}];
   var WA_NUMBER = '989300820929';
   var fa = function (n) { return Number(n).toLocaleString('fa-IR'); };
 
@@ -651,7 +653,7 @@
   }
   function addToCart(p, btn) {
     var c = loadCart();
-    c.push({ name: p.name, price: p.price, login: !!p.login });
+    c.push({ name: p.name, price: p.price, login: !!p.login, kind: p.kind || '' });
     saveCart(c); updateBadge(); renderCart();
     if (btn) { var old = btn.textContent; btn.textContent = '✓ اضافه شد'; setTimeout(function () { btn.textContent = old; }, 1200); }
   }
@@ -699,7 +701,7 @@
   }
   function changeQty(nm, d) {
     var c = loadCart();
-    if (d > 0) { for (var i = 0; i < c.length; i++) { if (c[i].name === nm) { c.push({ name: c[i].name, price: c[i].price, login: c[i].login }); break; } } }
+    if (d > 0) { for (var i = 0; i < c.length; i++) { if (c[i].name === nm) { c.push({ name: c[i].name, price: c[i].price, login: c[i].login, kind: c[i].kind || '' }); break; } } }
     else { for (var j = c.length - 1; j >= 0; j--) { if (c[j].name === nm) { c.splice(j, 1); break; } } }
     saveCart(c); updateBadge(); renderCart();
   }
@@ -710,7 +712,9 @@
   function openCartOrder() {
     var c = loadCart(); if (!c.length) return;
     var anyLogin = c.some(function (it) { return it.login; });
-    current = { isCart: true, name: 'سبد خرید', price: cartTotal(), login: anyLogin };
+    var allConfig = c.every(function (it) { return it.kind === 'config'; });
+    current = { isCart: true, name: 'سبد خرید', price: cartTotal(), login: anyLogin, kind: allConfig ? 'config' : '' };
+    setOrderFields(allConfig);
     document.getElementById('sel').textContent = 'سبد خرید: ' + fa(c.length) + ' قلم — جمع ' + fa(cartTotal()) + ' تومان';
     document.getElementById('lblEmail').textContent = anyLogin ? 'ایمیل اکانت اکتیویژن *' : 'ایمیل اکانت اکتیویژن (اختیاری)';
     document.getElementById('lblPw').textContent = anyLogin ? 'رمز اکانت اکتیویژن *' : 'رمز اکانت اکتیویژن (اختیاری)';
@@ -845,11 +849,18 @@
 
   var dlg = document.getElementById('dlg');
   var current = null;
+  function setOrderFields(isConfig) {
+    ['lblAcc', 'acc', 'lblEmail', 'email', 'lblPw', 'pw'].forEach(function (id) {
+      document.getElementById(id).style.display = isConfig ? 'none' : '';
+    });
+    document.getElementById('sendTelegram').style.display = isConfig ? '' : 'none';
+  }
   function openOrder(p) {
     current = p;
     document.getElementById('sel').textContent = 'محصول انتخابی: ' + p.name + ' — ' + fa(p.price) + ' تومان';
     document.getElementById('lblEmail').textContent = p.login ? 'ایمیل اکانت اکتیویژن *' : 'ایمیل اکانت اکتیویژن (اختیاری)';
     document.getElementById('lblPw').textContent = p.login ? 'رمز اکانت اکتیویژن *' : 'رمز اکانت اکتیویژن (اختیاری)';
+    setOrderFields(p.kind === 'config');
     document.getElementById('err').textContent = '';
     document.getElementById('rbHint').textContent = '';
     var prof = loadProfile();
@@ -876,7 +887,8 @@
     var email = document.getElementById('email').value.trim();
     var pw = document.getElementById('pw').value.trim();
     var err = document.getElementById('err');
-    if (!name || !phone || !acc) { err.textContent = 'نام، شماره موبایل و نام اکانت رو کامل وارد کن.'; return null; }
+    var isConfig = current.kind === 'config';
+    if (!name || !phone || (!isConfig && !acc)) { err.textContent = isConfig ? 'نام و شماره موبایل رو کامل وارد کن.' : 'نام، شماره موبایل و نام اکانت رو کامل وارد کن.'; return null; }
     if (current.login && (!email || !pw)) { err.textContent = 'این محصول نیاز به لاگین داره؛ ایمیل و رمز اکتیویژن اجباری‌ان.'; return null; }
     err.textContent = '';
     if (current.isCart) {
@@ -892,9 +904,9 @@
       clines.push('جمع کل: ' + current.price.toLocaleString('en-US') + ' تومان');
       clines.push('نام: ' + name);
       clines.push('موبایل: ' + phone);
-      clines.push('نام اکانت: ' + acc);
-      if (email) clines.push('ایمیل اکتیویژن: ' + email);
-      if (pw) clines.push('رمز اکتیویژن: ' + pw);
+      if (!isConfig) clines.push('نام اکانت: ' + acc);
+      if (!isConfig && email) clines.push('ایمیل اکتیویژن: ' + email);
+      if (!isConfig && pw) clines.push('رمز اکتیویژن: ' + pw);
       clines.push('———————————');
       clines.push('مبلغ رو کارت‌به‌کارت کردم؛ رسید رو همین‌جا می‌فرستم.');
       return clines.join('\n');
@@ -905,11 +917,11 @@
       'محصول: ' + current.name,
       'مبلغ: ' + current.price.toLocaleString('en-US') + ' تومان',
       'نام: ' + name,
-      'موبایل: ' + phone,
-      'نام اکانت: ' + acc
+      'موبایل: ' + phone
     ];
-    if (email) lines.push('ایمیل اکتیویژن: ' + email);
-    if (pw) lines.push('رمز اکتیویژن: ' + pw);
+    if (!isConfig) lines.push('نام اکانت: ' + acc);
+    if (!isConfig && email) lines.push('ایمیل اکتیویژن: ' + email);
+    if (!isConfig && pw) lines.push('رمز اکتیویژن: ' + pw);
     lines.push('———————————');
     lines.push('مبلغ رو کارت‌به‌کارت کردم؛ رسید رو همین‌جا می‌فرستم.');
     return lines.join('\n');
@@ -924,6 +936,27 @@
     var url = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(text);
     (window.__openOut ? window.__openOut(url) : window.open(url, '_blank'));
     dlg.close();
+  });
+
+  document.getElementById('sendTelegram').addEventListener('click', function () {
+    var text = buildOrderText();
+    if (!text) return;
+    persistProfileFromForm();
+    afterOrder('تلگرام');
+    var hint = document.getElementById('rbHint');
+    function go() {
+      hint.textContent = 'متن سفارش کپی شد ✓ حالا در تلگرام پیست کن و بفرست.';
+      (window.__openOut ? window.__openOut('https://t.me/Codmshoopbot') : window.open('https://t.me/Codmshoopbot', '_blank'));
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(go, go);
+    } else {
+      var ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (e2) {}
+      document.body.removeChild(ta);
+      go();
+    }
   });
 
   document.getElementById('sendRubika').addEventListener('click', function () {
