@@ -4,6 +4,21 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>CP REBORN — فروشگاه سی‌پی و آفر کالاف دیوتی موبایل</title>
+<meta name="description" content="فروشگاه CP REBORN؛ خرید سی‌پی و آفر کالاف دیوتی موبایل، کانفیگ وایرگارد و VPN با تحویل سریع ۱ تا ۲۰ دقیقه و پشتیبانی واتساپ و تلگرام." />
+<meta name="keywords" content="خرید سی پی, کالاف دیوتی موبایل, آفر کالاف, کانفیگ وایرگارد, CP REBORN" />
+<meta name="theme-color" content="#070b14" />
+<link rel="canonical" href="https://eamirigit.github.io/cp-shope/" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="CP REBORN" />
+<meta property="og:locale" content="fa_IR" />
+<meta property="og:title" content="CP REBORN — فروشگاه سی‌پی و آفر کالاف دیوتی موبایل" />
+<meta property="og:description" content="خرید سی‌پی و آفر کالاف دیوتی موبایل و کانفیگ وایرگارد با تحویل سریع ۱ تا ۲۰ دقیقه." />
+<meta property="og:url" content="https://eamirigit.github.io/cp-shope/" />
+<meta property="og:image" content="https://api.khodesadi.com/storage/images/2025/07/04/1751629841007-801.webp" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="CP REBORN — فروشگاه سی‌پی و آفر کالاف دیوتی موبایل" />
+<meta name="twitter:description" content="خرید سی‌پی و آفر کالاف دیوتی موبایل و کانفیگ وایرگارد با تحویل سریع ۱ تا ۲۰ دقیقه." />
+<meta name="twitter:image" content="https://api.khodesadi.com/storage/images/2025/07/04/1751629841007-801.webp" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Estedad:wght@400;700;800&display=swap" rel="stylesheet" />
@@ -73,6 +88,17 @@
   .buy{background:linear-gradient(180deg,var(--gold),var(--gold2)); color:var(--goldD); border:0; font-weight:800; font-size:15px; padding:11px 20px; border-radius:12px; cursor:pointer; width:100%; margin-top:auto; box-shadow:0 4px 14px rgba(245,158,11,.25)}
   .buy:hover{filter:brightness(1.07)}
   .buy:disabled{background:#232f47; color:#7488a5; cursor:default; box-shadow:none}
+  .searchbox{margin:22px 0 4px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px}
+  .searchrow{display:flex;gap:9px;flex-wrap:wrap}
+  .searchinput{flex:1 1 220px;min-width:0;background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-family:inherit;font-size:15px}
+  .searchinput:focus{outline:2px solid rgba(245,158,11,.55);border-color:var(--gold2)}
+  .sortsel{background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:11px 10px;font-family:inherit;font-size:13.5px}
+  .onlystock{display:flex;align-items:center;gap:7px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 13px;font-size:13.5px;cursor:pointer;user-select:none}
+  .onlystock input{width:18px;height:18px;accent-color:var(--gold2)}
+  .searchcount{color:var(--muted);font-size:13px;margin-top:10px}
+  .pdesc{font-size:12px;color:var(--muted);line-height:1.95;margin:0 0 11px}
+  .ocat{font-size:11.5px;color:var(--chipT);margin-top:3px}
+  .ocode{font-family:ui-monospace,Menlo,monospace;direction:ltr;color:var(--gold);font-weight:800}
   .how{padding:28px 0 6px}
   .how h2, .paybox h2{font-size:18px; font-weight:800; margin-bottom:12px}
   .steps{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px}
@@ -299,6 +325,20 @@
 
 
 
+  <section class="searchbox" aria-label="جستجوی محصول">
+    <div class="searchrow">
+      <input id="globalSearch" class="searchinput" type="search" autocomplete="off" placeholder="🔎 جستجو در همه محصول‌ها؛ مثلاً: ۸۰ سی‌پی، بتل‌پس، وایرگارد" aria-label="جستجو در همه محصول‌ها" />
+      <label class="onlystock"><input id="onlyStock" type="checkbox" /> فقط موجودها</label>
+      <select id="sortSel" class="sortsel" aria-label="مرتب‌سازی">
+        <option value="default">مرتب‌سازی پیش‌فرض</option>
+        <option value="priceAsc">قیمت: کم به زیاد</option>
+        <option value="priceDesc">قیمت: زیاد به کم</option>
+      </select>
+    </div>
+    <div id="searchCount" class="searchcount" style="display:none"></div>
+    <section class="grid" id="searchGrid" style="display:none"></section>
+  </section>
+
   <h2 class="sec">پیشنهادات ویژه</h2>
   <section class="grid" id="specialGrid"></section>
 
@@ -342,6 +382,17 @@
   <h2 class="sec" id="catViewTitle"></h2>
   <div class="secsub" id="catViewSub"></div>
   <div class="offernote" id="catViewNote" style="display:none">⚠️ قبل از سفارش، حتماً چک کن آفر موردنظرت روی اکانت خودت فعال باشه و با اکانت، ریجن و پلتفرم تو مطابقت داشته باشه. اگه آفر روی اکانتت فعال نباشه، خریدش ممکن نیست؛ پس قبل از واریز، اول از داخل بازی مطمئن شو.</div>
+  <div class="searchbox" style="margin-top:14px">
+    <div class="searchrow">
+      <label class="onlystock"><input id="catOnlyStock" type="checkbox" /> فقط موجودها</label>
+      <select id="catSortSel" class="sortsel" aria-label="مرتب‌سازی دسته">
+        <option value="default">مرتب‌سازی پیش‌فرض</option>
+        <option value="priceAsc">قیمت: کم به زیاد</option>
+        <option value="priceDesc">قیمت: زیاد به کم</option>
+      </select>
+    </div>
+    <div id="catCount" class="searchcount"></div>
+  </div>
   <section class="grid" id="catViewGrid"></section>
   </div>
 
@@ -552,6 +603,24 @@
   function chip(txt, cls) {
     var s = document.createElement('span'); s.className = 'chip' + (cls ? ' ' + cls : ''); s.textContent = txt; return s;
   }
+  function productDesc(p) {
+    var d = (p.delivery && p.delivery !== '—') ? ' تحویل: ' + p.delivery + '.' : '';
+    var cat = p._cat || (p.kind === 'config' ? 'config' : '');
+    if (cat === 'cp') return 'شارژ سی‌پی قانونی روی اکانت کالاف دیوتی موبایل؛ برای انجام شارژ نیاز به لاگین اکتیویژن داری.' + d;
+    if (cat === 'offers') return 'آفر داخل بازی کالاف دیوتی موبایل؛ قبل از خرید مطمئن شو این آفر روی اکانت، ریجن و پلتفرم تو فعاله. برای خرید نیاز به پسورد اکانت داری.' + d;
+    if (cat === 'doubles') return 'پک سی‌پی دوبل کالاف دیوتی موبایل؛ در صورت فعال بودن آفر، دو برابر مقدار پایه سی‌پی می‌گیری.' + d;
+    if (cat === 'config') {
+      if (p.name.indexOf('وایرگارد') >= 0) return 'کانفیگ وایرگارد مخصوص کالاف دیوتی برای پینگ پایین‌تر و بازی روان‌تر؛ نیازی به رمز اکانت بازی نیست و اطلاعات اتصال بعد از پرداخت ارسال می‌شه.' + d;
+      if (p.name.indexOf('مولتی') >= 0) return 'فیلترشکن مولتی‌لوکیشن با کاربر نامحدود و چند لوکیشن؛ نیازی به رمز اکانت بازی نیست و اطلاعات اتصال بعد از پرداخت ارسال می‌شه.' + d;
+      return 'فیلترشکن پایه با کاربر نامحدود برای استفاده روزمره و بازی؛ نیازی به رمز اکانت بازی نیست و اطلاعات اتصال بعد از پرداخت ارسال می‌شه.' + d;
+    }
+    if (cat === 'psgames') return 'خرید قانونی بازی پلی‌استیشن با گارانتی؛ بدون نیاز به رمز اکانت کالاف.' + d;
+    if (cat === 'psplus') return 'اشتراک قانونی پلی‌استیشن پلاس با گارانتی؛ بدون نیاز به رمز اکانت کالاف.' + d;
+    if (cat === 'tgprm') return 'اشتراک تلگرام پرمیوم بدون نیاز به ورود به اکانت؛ تحویل از طریق آیدی تلگرام انجام می‌شه.' + d;
+    if (cat === 'tgstar') return 'استارز تلگرام بدون نیاز به ورود به اکانت؛ تحویل از طریق آیدی تلگرام انجام می‌شه.' + d;
+    var loginTxt = p.login ? ' برای انجامش نیاز به اطلاعات لاگین اکانت داری.' : ' بدون نیاز به رمز اکانت کالاف.';
+    return 'محصول دیجیتال دستهٔ ' + (p._catName || 'فروشگاه') + '؛' + loginTxt + d;
+  }
   function card(p, isCp) {
     var c = document.createElement('div'); c.className = 'card' + (p.stock ? '' : ' out');
     var im = document.createElement('div'); im.className = 'pimg';
@@ -574,6 +643,7 @@
     if (p.stock && p.delivery && p.delivery !== '—') b.appendChild(chip('تحویل: ' + p.delivery, 'd'));
     if (p.soon) b.appendChild(chip('به زودی', 's')); else if (!p.stock) b.appendChild(chip('ناموجود', 'o'));
     bd.appendChild(b);
+    var pd = document.createElement('div'); pd.className = 'pdesc'; pd.textContent = productDesc(p); bd.appendChild(pd);
     if (p.note) { var nt = document.createElement('div'); nt.className = 'note'; nt.textContent = p.note; bd.appendChild(nt); }
     if (p.stock) {
       var pr = document.createElement('div'); pr.className = 'price'; pr.textContent = fa(p.price) + ' تومان';
@@ -624,6 +694,53 @@
     { id: 'pubg', name: 'پابجی موبایل', sub: 'یوسی پابجی موبایل', img: "https://api.khodesadi.com/storage/images/2026/11/10/1794300893608-02-PUBG-Mobile.webp", arr: PUBG, isCp: false },
     { id: 'brawl', name: 'براول استارز', sub: 'جم و براول پس', img: "https://api.khodesadi.com/storage/images/2026/11/10/1794306183007-23.webp", arr: BRAWL, isCp: false }
   ];
+  CATS.forEach(function (c) { c.arr.forEach(function (p) { p._cat = c.id; p._catName = c.name; }); });
+  function normSearch(s) {
+    s = normalizeDigits(String(s || '')).toLowerCase();
+    s = s.replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/ة/g, 'ه').replace(/آ/g, 'ا');
+    s = s.replace(/‌/g, ' ').replace(/[^\u0600-\u06FFa-zA-Z0-9+]+/g, ' ').replace(/\s+/g, ' ').trim();
+    return s;
+  }
+  function applyFilterSort(list, onlyStock, sortMode) {
+    var out = list.slice();
+    if (onlyStock) out = out.filter(function (x) { return x.p.stock && x.p.price != null; });
+    if (sortMode === 'priceAsc' || sortMode === 'priceDesc') {
+      var dir = sortMode === 'priceAsc' ? 1 : -1;
+      out.sort(function (a, b) {
+        var as = a.p.stock && a.p.price != null, bs = b.p.stock && b.p.price != null;
+        if (as !== bs) return as ? -1 : 1;
+        if (!as) return 0;
+        return (a.p.price - b.p.price) * dir;
+      });
+    }
+    return out;
+  }
+  function renderGlobalSearch() {
+    var q = normSearch(document.getElementById('globalSearch').value);
+    var only = document.getElementById('onlyStock').checked;
+    var sortMode = document.getElementById('sortSel').value;
+    var grid = document.getElementById('searchGrid');
+    var cnt = document.getElementById('searchCount');
+    if (!q && !only && sortMode === 'default') { grid.style.display = 'none'; grid.innerHTML = ''; cnt.style.display = 'none'; return; }
+    var tokens = q ? q.split(' ') : [];
+    var results = [];
+    CATS.forEach(function (c) {
+      c.arr.forEach(function (p) {
+        var hay = normSearch(p.name + ' ' + c.name + ' ' + (p.tags || []).join(' ') + ' ' + (p.kw || '') + (p.amount ? ' ' + p.amount + ' سی پی' : ''));
+        if (tokens.every(function (t) { return hay.indexOf(t) >= 0; })) results.push({ p: p, isCp: !!c.isCp });
+      });
+    });
+    results = applyFilterSort(results, only, sortMode);
+    grid.innerHTML = '';
+    results.slice(0, 120).forEach(function (x) { grid.appendChild(card(x.p, x.isCp)); });
+    grid.style.display = '';
+    cnt.style.display = '';
+    cnt.textContent = results.length ? fa(results.length) + ' محصول پیدا شد' + (results.length > 120 ? ' (۱۲۰ تای اول نشون داده می‌شه؛ جستجو رو دقیق‌تر کن)' : '') : 'محصولی با این جستجو پیدا نشد.';
+  }
+  ['globalSearch', 'onlyStock', 'sortSel'].forEach(function (id) {
+    document.getElementById(id).addEventListener('input', renderGlobalSearch);
+    document.getElementById(id).addEventListener('change', renderGlobalSearch);
+  });
   function catCard(c, onClick) {
     var d = document.createElement('div'); d.className = 'catcard';
     var im = document.createElement('div'); im.className = 'catimg';
@@ -672,17 +789,31 @@
   SPECIAL = fillSpecial(SPECIAL);
   SPECIAL.forEach(function (x) { if (x.p) document.getElementById('specialGrid').appendChild(card(x.p, x.isCp)); });
   FEATURED.forEach(function (x) { if (x.p) document.getElementById('featuredGrid').appendChild(card(x.p, x.isCp)); });
+  var currentCatId = null;
+  function renderCategory() {
+    var c = CATS.filter(function (x) { return x.id === currentCatId; })[0];
+    if (!c) return;
+    var only = document.getElementById('catOnlyStock').checked;
+    var sortMode = document.getElementById('catSortSel').value;
+    var list = applyFilterSort(c.arr.map(function (p) { return { p: p, isCp: !!c.isCp }; }), only, sortMode);
+    var g = document.getElementById('catViewGrid'); g.innerHTML = '';
+    list.forEach(function (x) { g.appendChild(card(x.p, x.isCp)); });
+    document.getElementById('catCount').textContent = fa(list.length) + ' محصول' + (only ? ' موجود' : '') + ' در این دسته';
+    if (!list.length) { var eb = document.createElement('div'); eb.className = 'emptybox'; eb.textContent = only ? 'در این دسته فعلاً محصول موجودی نیست.' : 'به زودی'; g.appendChild(eb); }
+  }
+  ['catOnlyStock', 'catSortSel'].forEach(function (id) {
+    document.getElementById(id).addEventListener('change', renderCategory);
+  });
   function openCategory(id) {
     var c = CATS.filter(function (x) { return x.id === id; })[0];
     if (!c) return;
+    currentCatId = id;
     document.getElementById('catHome').style.display = 'none';
     document.getElementById('catView').style.display = '';
     document.getElementById('catViewTitle').textContent = c.name;
     document.getElementById('catViewSub').textContent = c.sub;
     document.getElementById('catViewNote').style.display = id === 'offers' ? '' : 'none';
-    var g = document.getElementById('catViewGrid'); g.innerHTML = '';
-    c.arr.forEach(function (p) { g.appendChild(card(p, !!c.isCp)); });
-    if (!c.arr.length) { var eb = document.createElement('div'); eb.className = 'emptybox'; eb.innerHTML = 'به زودی<br><span style="font-size:12.5px">محصول‌های این دسته به‌زودی اضافه می‌شن.</span>'; g.appendChild(eb); }
+    renderCategory();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   function showCategories() {
@@ -824,7 +955,7 @@
     var anyLogin = c.some(function (it) { return it.login; });
     var allConfig = c.every(function (it) { return it.kind === 'config'; });
     var total = c.reduce(function (s, it) { return s + it.price; }, 0);
-    current = { isCart: true, name: 'سبد خرید', price: total, login: anyLogin, kind: allConfig ? 'config' : '' };
+    current = { orderCode: '', isCart: true, name: 'سبد خرید', price: total, login: anyLogin, kind: allConfig ? 'config' : '' };
     setOrderFields(allConfig);
     document.getElementById('sel').textContent = 'سبد خرید: ' + fa(c.length) + ' قلم — جمع ' + fa(total) + ' تومان';
     document.getElementById('lblEmail').textContent = anyLogin ? 'ایمیل اکانت اکتیویژن *' : 'ایمیل اکانت اکتیویژن (اختیاری)';
@@ -838,6 +969,23 @@
     }
     dlg.showModal();
   }
+  function makeOrderCode() {
+    var d = new Date();
+    var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    var rand = '';
+    try {
+      var buf = new Uint32Array(1); (window.crypto || {}).getRandomValues && window.crypto.getRandomValues(buf);
+      rand = (buf[0] % 46656).toString(36).toUpperCase();
+    } catch (e) {}
+    if (!rand) rand = Math.floor(Math.random() * 46656).toString(36).toUpperCase();
+    while (rand.length < 3) rand = '0' + rand;
+    return 'CPR-' + String(d.getFullYear()).slice(2) + pad(d.getMonth() + 1) + pad(d.getDate()) + '-' + pad(d.getHours()) + pad(d.getMinutes()) + rand;
+  }
+  function ensureOrderCode() {
+    if (!current) return '';
+    if (!current.orderCode) current.orderCode = makeOrderCode();
+    return current.orderCode;
+  }
   function logOrder(channel) {
     try {
       var o = loadOrders();
@@ -849,7 +997,7 @@
         total = c.reduce(function (s, it) { return s + it.price; }, 0);
       } else if (current) { itemsTxt = current.name; total = current.price; }
       else return;
-      o.unshift({ ts: Date.now(), items: itemsTxt, total: total, channel: channel });
+      o.unshift({ ts: Date.now(), code: ensureOrderCode(), status: 'ثبت شده — در انتظار بررسی و تحویل', items: itemsTxt, total: total, channel: channel });
       localStorage.setItem(ORDERS_KEY, JSON.stringify(o.slice(0, 30)));
     } catch (e) {}
   }
@@ -897,6 +1045,8 @@
         var right = document.createElement('div');
         var dstr = ''; try { dstr = new Date(o.ts).toLocaleDateString('fa-IR'); } catch (e) {}
         right.textContent = o.items + (dstr ? ' — ' + dstr : '') + ' — ' + o.channel;
+        if (o.code) { var oc = document.createElement('div'); oc.innerHTML = 'کد پیگیری: <span class="ocode"></span>'; oc.querySelector('.ocode').textContent = o.code; right.appendChild(oc); }
+        var ost = document.createElement('div'); ost.className = 'ocat'; ost.textContent = 'وضعیت: ' + (o.status || 'ثبت شده — در انتظار بررسی و تحویل'); right.appendChild(ost);
         var tt = document.createElement('span'); tt.className = 'otot'; tt.textContent = fa(o.total) + ' تومان';
         r.appendChild(right); r.appendChild(tt);
         dash.appendChild(r);
@@ -971,6 +1121,7 @@
   }
   function openOrder(p) {
     current = p;
+    current.orderCode = '';
     document.getElementById('sel').textContent = 'محصول انتخابی: ' + p.name + ' — ' + fa(p.price) + ' تومان';
     document.getElementById('lblEmail').textContent = p.login ? 'ایمیل اکانت اکتیویژن *' : 'ایمیل اکانت اکتیویژن (اختیاری)';
     document.getElementById('lblPw').textContent = p.login ? 'رمز اکانت اکتیویژن *' : 'رمز اکانت اکتیویژن (اختیاری)';
@@ -1019,6 +1170,7 @@
       cc.forEach(function (it) { if (!agg2[it.name]) agg2[it.name] = { price: it.price, qty: 0 }; agg2[it.name].qty++; });
       var clines = [
         'سفارش جدید از سایت CP REBORN (سبد خرید)',
+        'کد پیگیری سفارش: ' + ensureOrderCode(),
         '———————————'
       ];
       Object.keys(agg2).forEach(function (k) {
@@ -1036,6 +1188,7 @@
     }
     var lines = [
       'سفارش جدید از سایت CP REBORN',
+      'کد پیگیری سفارش: ' + ensureOrderCode(),
       '———————————',
       'محصول: ' + current.name,
       'مبلغ: ' + current.price.toLocaleString('en-US') + ' تومان',
