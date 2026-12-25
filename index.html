@@ -1259,37 +1259,9 @@
     var started = false;
     var lastProducts = [];
     var catalog = [];
-    CP.forEach(function (p) { catalog.push({ p: p, cat: 'cp', catName: 'سی‌پی' }); });
-    OFFERS.forEach(function (p) { catalog.push({ p: p, cat: 'offers', catName: 'آفرها' }); });
-    DOUBLES.forEach(function (p) { catalog.push({ p: p, cat: 'doubles', catName: 'سی‌پی دوبل' }); });
-    CONFIG.forEach(function (p) { catalog.push({ p: p, cat: 'config', catName: 'کانفیگ و VPN' }); });
-    PSGAMES.forEach(function (p) { catalog.push({ p: p, cat: 'psgames', catName: 'بازی پلی‌استیشن' }); });
-    TGPRM.forEach(function (p) { catalog.push({ p: p, cat: 'tgprm', catName: 'تلگرام پرمیوم' }); });
-    PSPLUS.forEach(function (p) { catalog.push({ p: p, cat: 'psplus', catName: 'پلی‌استیشن پلاس' }); });
-    TGSTAR.forEach(function (p) { catalog.push({ p: p, cat: 'tgstar', catName: 'استارز تلگرام' }); });
-    WHITEOUT.forEach(function (p) { catalog.push({ p: p, cat: 'whiteout', catName: 'وایت‌اوت سروایول' }); });
-    SPOTIFY.forEach(function (p) { catalog.push({ p: p, cat: 'spotify', catName: 'اسپاتیفای' }); });
-    CHATGPT.forEach(function (p) { catalog.push({ p: p, cat: 'chatgpt', catName: 'چت‌جی‌پی‌تی' }); });
-    COC.forEach(function (p) { catalog.push({ p: p, cat: 'coc', catName: 'جم کلش اف کلنز' }); });
-    CR.forEach(function (p) { catalog.push({ p: p, cat: 'cr', catName: 'جم کلش رویال' }); });
-    BLOOD.forEach(function (p) { catalog.push({ p: p, cat: 'bloodstrike', catName: 'بلاد استرایک' }); });
-    MLBB.forEach(function (p) { catalog.push({ p: p, cat: 'mlbb', catName: 'موبایل لجندز' }); });
-    DELTA.forEach(function (p) { catalog.push({ p: p, cat: 'deltaforce', catName: 'دلتا فورس' }); });
-    FREEFIRE.forEach(function (p) { catalog.push({ p: p, cat: 'freefire', catName: 'فری فایر' }); });
-    WUTHERING.forEach(function (p) { catalog.push({ p: p, cat: 'wuthering', catName: 'ووترینگ ویوز' }); });
-    SOS.forEach(function (p) { catalog.push({ p: p, cat: 'sos', catName: 'استیت آو سروایول' }); });
-    EFOOTBALL.forEach(function (p) { catalog.push({ p: p, cat: 'efootball', catName: 'ای‌فوتبال' }); });
-    WWM.forEach(function (p) { catalog.push({ p: p, cat: 'wwm', catName: 'ویر وینز میت' }); });
-    AOE.forEach(function (p) { catalog.push({ p: p, cat: 'aoe', catName: 'ایج آو امپایرز موبایل' }); });
-    ZZZ.forEach(function (p) { catalog.push({ p: p, cat: 'zzz', catName: 'زنلس زون زیرو' }); });
-    R6M.forEach(function (p) { catalog.push({ p: p, cat: 'r6m', catName: 'رینبو سیکس موبایل' }); });
-    CLAUDE.forEach(function (p) { catalog.push({ p: p, cat: 'claude', catName: 'کلاد' }); });
-    GEMINI.forEach(function (p) { catalog.push({ p: p, cat: 'gemini', catName: 'جمنای گوگل' }); });
-    GROK.forEach(function (p) { catalog.push({ p: p, cat: 'grok', catName: 'گراک' }); });
-    FCM.forEach(function (p) { catalog.push({ p: p, cat: 'fcm', catName: 'اف‌سی موبایل' }); });
-    GENSHIN.forEach(function (p) { catalog.push({ p: p, cat: 'genshin', catName: 'گنشین ایمپکت' }); });
-    PUBG.forEach(function (p) { catalog.push({ p: p, cat: 'pubg', catName: 'پابجی موبایل' }); });
-    BRAWL.forEach(function (p) { catalog.push({ p: p, cat: 'brawl', catName: 'براول استارز' }); });
+    CATS.forEach(function (c) {
+      c.arr.forEach(function (p) { catalog.push({ p: p, cat: c.id, catName: c.name }); });
+    });
 
     function normalizeText(s) {
       s = String(s || '').toLowerCase();
@@ -1383,7 +1355,8 @@
       if (p.delivery && p.delivery !== '—') lines.push('تحویل: ' + p.delivery);
       lines.push('نیاز به لاگین: ' + (p.login ? 'بله' : 'خیر'));
       if (p.tags && p.tags.length) lines.push('برچسب: ' + p.tags.join('، '));
-      if (p.note) lines.push('توضیح: ' + p.note);
+      lines.push('توضیح محصول: ' + productDesc(p));
+      if (p.note) lines.push('نکته: ' + p.note);
       meta.textContent = lines.join('\n');
       box.appendChild(meta);
       if (p.stock && p.price != null) {
@@ -1428,7 +1401,7 @@
     }
     function searchProducts(raw) {
       var q = normalizeText(raw);
-      var stop = ['قیمت', 'چنده', 'چقدر', 'موجود', 'هست', 'داری', 'دارید', 'میخوام', 'میخواهم', 'خرید', 'محصول', 'لطفا', 'رو', 'را', 'به', 'از', 'تومان', 'چی', 'چیه', 'روش', 'تحویل', 'طول', 'میکشه', 'کشه'];
+      var stop = ['قیمت', 'چنده', 'چقدر', 'موجود', 'هست', 'داری', 'دارید', 'میخوام', 'میخواهم', 'خرید', 'محصول', 'لطفا', 'رو', 'را', 'به', 'از', 'تومان', 'چی', 'چیه', 'روش', 'تحویل', 'طول', 'میکشه', 'کشه', 'گران', 'گرون', 'ترین'];
       var nums = q.match(/\d+/g) || [];
       var terms = q.split(' ').filter(function (t) { return t && stop.indexOf(t) < 0; });
       var onlyAmount = terms.every(function (t) { return t === 'سی' || t === 'پی' || /^\d+$/.test(t); });
@@ -1499,8 +1472,12 @@
         addBotMessage('رمز اکتیویژن رو اینجا در چت پشتیبانی نفرست. فقط وقتی محصولی رو برای خرید انتخاب کردی و فرم سفارش باز شد، اگر اون محصول برچسب «نیاز به لاگین» داشت، ایمیل و رمز رو داخل همان فرم وارد کن.');
         return;
       }
+      if (q.indexOf('کد پیگیری') >= 0 || q.indexOf('کد سفارش') >= 0 || q.indexOf('وضعیت سفارش') >= 0) {
+        addBotMessage('برای هر سفارش یه کد پیگیری خودکار ساخته می‌شه. کد هم توی متن سفارشی که با واتساپ، روبیکا یا تلگرام می‌فرستی هست، هم توی بخش پروفایل کنار همون سفارش؛ وضعیت سفارش هم اونجا دیده می‌شه. من خودم به وضعیت زنده سفارشت دسترسی ندارم، پس برای پیگیری همون کد رو همراه رسید پرداخت برای پشتیبانی انسانی بفرست تا سریع‌تر بررسی بشه.', humanActions().concat([{ label: 'مشاهده پروفایل', type: 'profile' }]));
+        return;
+      }
       if ((q.indexOf('سفارش') >= 0 || q.indexOf('خریدم') >= 0) && (q.indexOf('نرسید') >= 0 || q.indexOf('پیگیری') >= 0 || q.indexOf('کجاست') >= 0 || q.indexOf('دیر') >= 0 || q.indexOf('مشکل') >= 0)) {
-        addBotMessage('من به سفارش‌های ثبت‌شده در واتساپ، روبیکا یا تلگرام دسترسی زنده ندارم. اگر سفارشت از همین دستگاه ثبت شده، سابقه‌اش در بخش پروفایل دیده می‌شه. برای پیگیری، نام، شماره موبایل، محصول و رسید پرداخت رو برای پشتیبانی انسانی بفرست.', humanActions().concat([{ label: 'مشاهده پروفایل', type: 'profile' }]));
+        addBotMessage('من به سفارش‌های ثبت‌شده در واتساپ، روبیکا یا تلگرام دسترسی زنده ندارم و وضعیت زنده سفارش رو نمی‌بینم. کد پیگیری سفارشت توی متن سفارش و توی بخش پروفایل کنار همون سفارش هست و وضعیتش هم اونجا دیده می‌شه. برای پیگیری، همون کد رو همراه نام، شماره موبایل و رسید پرداخت برای پشتیبانی انسانی بفرست.', humanActions().concat([{ label: 'مشاهده پروفایل', type: 'profile' }]));
         return;
       }
       if (q.indexOf('اشتباه') >= 0 || q.indexOf('برگشت') >= 0 || q.indexOf('بازگشت') >= 0 || q.indexOf('کنسل') >= 0 || q.indexOf('لغو') >= 0 || q.indexOf('استرداد') >= 0 || q.indexOf('بازپرداخت') >= 0 || q.indexOf('پس گرفتن پول') >= 0) {
@@ -1539,17 +1516,29 @@
         ]);
         return;
       }
+      if (q.indexOf('ارزان ترین') < 0 && q.indexOf('ارزون ترین') < 0 && q.indexOf('گران ترین') < 0 && q.indexOf('گرون ترین') < 0 &&
+          (q.indexOf('فقط موجود') >= 0 || q.indexOf('مرتب') >= 0 || q.indexOf('فیلتر') >= 0 ||
+           ((q.indexOf('جستجو') >= 0 || q.indexOf('سرچ') >= 0) && (q.indexOf('چطور') >= 0 || q.indexOf('چگونه') >= 0 || q.indexOf('کجا') >= 0 || q.indexOf('راهنما') >= 0)))) {
+        addBotMessage('بالای صفحه اصلی یه کادر جستجو هست که توی همه محصول‌ها می‌گرده؛ اسم یا مقدار محصول رو بنویس، مثلاً «۸۰ سی‌پی» یا «وایرگارد». عدد فارسی و نیم‌فاصله هم قبوله. کنارش تیک «فقط موجودها» رو بزنی، ناموجودها حذف می‌شن. از منوی مرتب‌سازی هم می‌تونی «قیمت: کم به زیاد» یا «قیمت: زیاد به کم» رو انتخاب کنی؛ ناموجودها همیشه آخر می‌مونن. داخل هر دسته هم همین فیلتر و مرتب‌سازی هست. از منم می‌تونی بپرسی، مثلاً «ارزان‌ترین سی‌پی» یا «گران‌ترین آفر».', [
+          { label: 'مشاهده محصول‌ها', type: 'products', primary: true },
+          { label: 'پیدا کردن محصول', type: 'ask-product' }
+        ]);
+        return;
+      }
       if (q.indexOf('پیدا کردن محصول') >= 0 || q.indexOf('جستجوی محصول') >= 0 || q.indexOf('جستجو') >= 0) {
         var findResults = searchProducts(raw);
         if (findResults.length) {
           showProducts(findResults.slice(0, 5), 'این محصول‌ها رو پیدا کردم:');
           return;
         }
-        addBotMessage('اسم یا مقدار محصول رو بنویس؛ مثلاً «۸۰ سی‌پی»، «بتل‌پس» یا «آفر گوست پلاسما». قیمت، موجودی، زمان تحویل و نیاز به لاگین رو از کاتالوگ فعلی سایت بهت نشون می‌دم.');
+        addBotMessage('اسم یا مقدار محصول رو بنویس؛ مثلاً «۸۰ سی‌پی»، «بتل‌پس» یا «آفر گوست پلاسما». قیمت، موجودی، زمان تحویل و نیاز به لاگین رو از کاتالوگ فعلی سایت بهت نشون می‌دم. بالای صفحه اصلی هم کادر جستجو هست؛ با تیک «فقط موجودها» و مرتب‌سازی قیمت کم به زیاد یا زیاد به کم می‌تونی نتیجه‌ها رو محدود کنی.');
         input.focus();
         return;
       }
-      if (q.indexOf('ارزان ترین') >= 0 || q.indexOf('ارزون ترین') >= 0) {
+      if (q.indexOf('ارزان ترین') >= 0 || q.indexOf('ارزون ترین') >= 0 || q.indexOf('گران ترین') >= 0 || q.indexOf('گرون ترین') >= 0) {
+        var wantExpensive = q.indexOf('گران ترین') >= 0 || q.indexOf('گرون ترین') >= 0;
+        var priceDir = wantExpensive ? -1 : 1;
+        var priceLabel = wantExpensive ? 'این‌ها گران‌ترین گزینه‌های موجود فعلی هستن:' : 'این‌ها ارزان‌ترین گزینه‌های موجود فعلی هستن:';
         var cheapResults = searchProducts(raw);
         if (cheapResults.length) {
           var cheapPool = cheapResults.filter(function (item) { return item.p.stock && item.p.price != null; });
@@ -1558,9 +1547,14 @@
             cheapResults.forEach(function (item) { cheapCats[item.cat] = true; });
             cheapPool = catalog.filter(function (item) { return cheapCats[item.cat] && item.p.stock && item.p.price != null; });
           }
-          cheapPool.sort(function (a, b) { return a.p.price - b.p.price; });
+          var wantCat = q.indexOf('افر') >= 0 ? 'offers' : (q.indexOf('سی پی') >= 0 ? 'cp' : '');
+          if (wantCat) {
+            var catPool = cheapPool.filter(function (item) { return item.cat === wantCat; });
+            if (catPool.length) cheapPool = catPool;
+          }
+          cheapPool.sort(function (a, b) { return priceDir * (a.p.price - b.p.price); });
           if (cheapPool.length) {
-            showProducts(cheapPool.slice(0, 3), 'این‌ها ارزان‌ترین گزینه‌های موجود فعلی هستن:');
+            showProducts(cheapPool.slice(0, 3), priceLabel);
             return;
           }
           showProducts(cheapResults.slice(0, 3), 'این محصول‌ها رو پیدا کردم، ولی در حال حاضر ناموجودن:');
@@ -1569,8 +1563,8 @@
         var pool = catalog.filter(function (item) { return item.p.stock && item.p.price != null; });
         if (q.indexOf('افر') >= 0) pool = pool.filter(function (item) { return item.cat === 'offers'; });
         else if (q.indexOf('سی پی') >= 0 && q.indexOf('افر') < 0) pool = pool.filter(function (item) { return item.cat === 'cp'; });
-        pool.sort(function (a, b) { return a.p.price - b.p.price; });
-        showProducts(pool.slice(0, 3), 'این‌ها ارزان‌ترین گزینه‌های موجود فعلی هستن:');
+        pool.sort(function (a, b) { return priceDir * (a.p.price - b.p.price); });
+        showProducts(pool.slice(0, 3), priceLabel);
         return;
       }
       if (q.indexOf('موجود') >= 0 && (q.indexOf('چی') >= 0 || q.indexOf('چه') >= 0 || q.indexOf('لیست') >= 0)) {
@@ -1617,7 +1611,7 @@
       if (q.indexOf('روش خرید') >= 0 || q.indexOf('چطور بخرم') >= 0 || q.indexOf('چگونه بخرم') >= 0 || q.indexOf('سفارش بدم') >= 0 || q.indexOf('خرید کنم') >= 0) {
         var buyResults = searchProducts(raw);
         if (buyResults.length) showProducts(buyResults.slice(0, 5), 'این محصول‌ها رو پیدا کردم:');
-        addBotMessage('روش خرید اینه:\n۱. محصول رو انتخاب کن و «خرید» رو بزن، یا چند محصول رو به سبد خرید اضافه کن.\n۲. مبلغ رو کارت‌به‌کارت کن.\n۳. فرم سفارش رو کامل و با واتساپ یا روبیکا ارسال کن.\n۴. رسید پرداخت رو در همان چت بفرست.\nاگر محصول برچسب «نیاز به لاگین» داشته باشه، ایمیل و رمز اکتیویژن هم در فرم لازم می‌شه.', [
+        addBotMessage('روش خرید اینه:\n۱. محصول رو انتخاب کن و «خرید» رو بزن، یا چند محصول رو به سبد خرید اضافه کن.\n۲. مبلغ رو کارت‌به‌کارت کن.\n۳. فرم سفارش رو کامل و با واتساپ یا روبیکا ارسال کن.\n۴. رسید پرداخت رو در همان چت بفرست.\nاگر محصول برچسب «نیاز به لاگین» داشته باشه، ایمیل و رمز اکتیویژن هم در فرم لازم می‌شه.\n۵. کد پیگیری سفارشت خودکار ساخته می‌شه و توی متن سفارش و بخش پروفایلت هست؛ برای پیگیری همون کد رو برای پشتیبانی بفرست.', [
           { label: 'مشاهده محصول‌ها', type: 'products', primary: true },
           { label: 'رفتن به سبد خرید', type: 'cart' }
         ]);
@@ -1639,7 +1633,7 @@
           showProducts(profileResults.slice(0, 5), 'این محصول‌ها رو پیدا کردم:');
           return;
         }
-        addBotMessage('در بخش پروفایل می‌تونی نام و شماره موبایلت رو ذخیره کنی تا موقع سفارش خودکار پر بشه. سابقه سفارش‌هایی که از همین دستگاه ثبت شدن هم همان‌جا نمایش داده می‌شه. این اطلاعات فقط روی دستگاه خودت ذخیره می‌شن و رمز اکتیویژن هرگز ذخیره نمی‌شه.', [
+        addBotMessage('در بخش پروفایل می‌تونی نام و شماره موبایلت رو ذخیره کنی تا موقع سفارش خودکار پر بشه. سابقه سفارش‌هایی که از همین دستگاه ثبت شدن هم همان‌جا نمایش داده می‌شه؛ کد پیگیری و وضعیت هر سفارش هم کنار خودش هست. این اطلاعات فقط روی دستگاه خودت ذخیره می‌شن و رمز اکتیویژن هرگز ذخیره نمی‌شه.', [
           { label: 'مشاهده پروفایل', type: 'profile', primary: true }
         ]);
         return;
